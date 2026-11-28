@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserMapper">
+
+  <sql id="baseColumns">id, user_name, email, gender</sql>
+
+  <select id="selectByNameAndStatus" resultType="com.example.entity.User">
+    SELECT <include refid="baseColumns"/>
+    FROM t_user
+    <where>
+      <if test="name != null">AND user_name = #{name}</if>
+      <if test="status != null">AND status = ${status}</if>
+    </where>
+  </select>
+
+  <select id="selectByIds" resultType="com.example.entity.User">
+    SELECT id FROM t_user
+    WHERE id IN
+    <foreach collection="ids" item="id" open="(" separator="," close=")">
+      #{id}
+    </foreach>
+  </select>
+
+  <select id="selectPage" resultType="com.example.entity.User">
+    SELECT * FROM t_user
+    <trim prefix="WHERE" prefixOverrides="AND |OR ">
+      <if test="gender != null">AND gender = #{gender}</if>
+    </trim>
+    ORDER BY id DESC
+  </select>
+
+</mapper>
